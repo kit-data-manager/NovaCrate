@@ -1,7 +1,6 @@
 import { Action } from "@/lib/state/actions"
 import React, { useCallback, useEffect, useMemo } from "react"
 import { useActionsStore } from "@/lib/state/actions"
-import { ArrowBigUp } from "lucide-react"
 import { useShallow } from "zustand/react/shallow"
 
 export function ActionKeyboardShortcuts() {
@@ -102,7 +101,7 @@ export function KeyboardShortcut({ action }: { action: Action }) {
 
     return (
         <span className="flex">
-            {hasShift ? <ArrowBigUp className="size-4" /> : null}
+            {hasShift ? "⇧" : null}
             {hasAlt ? "⌥" : null}
             {hasCommand ? "⌘" : null}
             {letter}
