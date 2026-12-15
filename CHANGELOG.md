@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Landing page layout improvements
 - Shift icon for action keyboard shortcuts now rendered as UTF-8 symbol
 
-## Changed
+### Changed
 - Dependency updates
 
 ## [1.14.2] - 2026-11-05
