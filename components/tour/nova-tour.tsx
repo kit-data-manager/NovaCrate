@@ -7,6 +7,7 @@ import { useIsEmbedded } from "@/lib/hooks/hooks"
 import { useTourState } from "@/lib/state/tour-state"
 
 const AI_ASSISTANT_ENABLED = process.env.NEXT_PUBLIC_AI_ASSISTANT_ENABLED === "true"
+const PUBLISHING_ENABLED = process.env.NEXT_PUBLIC_PUBLISHING_ENABLED === "true"
 
 /**
  * The main-menu segment ends at this step, which waits for the user to open
@@ -181,6 +182,18 @@ function buildEditorSteps(overview: boolean): Step[] {
             target: '[data-tour="nav-context"]',
             placement: "right"
         },
+        ...(PUBLISHING_ENABLED
+            ? ([
+                  {
+                      id: "editor-nav-publish",
+                      title: "Publish",
+                      content:
+                          "When your crate is ready, Publish sends it to a data repository like Zenodo. You choose a repository, review the extracted metadata, and the DOI is written back to your crate afterwards.",
+                      target: '[data-tour="nav-publish"]',
+                      placement: "right"
+                  }
+              ] as Step[])
+            : []),
         {
             id: "editor-entity-browser",
             title: "Entity Browser",

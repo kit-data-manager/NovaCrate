@@ -10,7 +10,8 @@ import {
     GitFork,
     Library,
     MessageSquare,
-    PackageSearch
+    PackageSearch,
+    UploadCloud
 } from "lucide-react"
 import {
     ComponentProps,
@@ -29,6 +30,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import AIAssistantChat from "@/components/ai/chat"
 import { useLayoutState } from "@/lib/state/layout-state"
 import { useDefaultLayout, usePanelRef } from "react-resizable-panels"
+import { PUBLISHING_ENABLED } from "@/lib/publishing/config"
 
 function NavSidebarButton({
     children,
@@ -87,6 +89,8 @@ export function NavSidebar({ children }: PropsWithChildren) {
     const fileService = usePersistence().getCrateService()?.getFileService()
     const showAIAssistant = useLayoutState((s) => s.showAIAssistant)
     const setShowAIAssistant = useLayoutState((s) => s.setShowAIAssistant)
+    const pathname = usePathname()
+    const isIframeMode = pathname.split("/")[2] === "iframe"
 
     const toggleShowValidationDrawer = useCallback(() => {
         setShowValidationDrawer(!showValidationDrawer)
@@ -134,6 +138,11 @@ export function NavSidebar({ children }: PropsWithChildren) {
                             <NavSidebarLink page="context" name={"Profiles & Context"}>
                                 <Library className="size-5" />
                             </NavSidebarLink>
+                            {PUBLISHING_ENABLED && fileService && !isIframeMode && (
+                                <NavSidebarLink page="publish" name={"Publish"}>
+                                    <UploadCloud className="size-5" />
+                                </NavSidebarLink>
+                            )}
 
                             <div className="grow"></div>
 

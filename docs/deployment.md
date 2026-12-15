@@ -37,6 +37,7 @@ Note that when you configure any of these variables, you need to extend the Nova
 | IFRAME_TARGET_ORIGIN        | *empty*       | Required for using NovaCrate in IFrame embedded mode. Refer to the [IFrame Documentation](./iframe-interface.md)                                   |
 | AI_ASSISTANT_ENABLED        | *empty*       | Set this to `true` to enable the AI Assistant in your deployment.                                                                                  |
 | AI_ASSISTANT_BASE_URL_REGEX | *empty*       | Regex that matches allowed custom base URLs configured by the user for an LLM provider. Custom base URLs are disabled if this variable is not set. |
+| PUBLISHING_ENABLED          | *empty*       | Set this to `true` to enable the Publish page and its navigation entry. Maps to `NEXT_PUBLIC_PUBLISHING_ENABLED`. See [Publishing overview](./publish-architecture.md). |
 
 ### Attention: AI Assistant security considerations
 

@@ -9,6 +9,8 @@ The markdown files in this folder serve as a (limited) documentation for develop
 - [Core Library Overview](./lib.md)
 - [Persistence Documentation](./persistence.md)
 - [Profiles Documentation](./profiles.md)
+- [Publish Feature Plan](./publish-plan.md)
+- [Publish Architecture](./publish-architecture.md)
 
 ## User Documentation
 
