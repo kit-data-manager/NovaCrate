@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [1.14.3] - 2026-12-15
 
 ### Added
 - Added the feature "Profile Conformance" to check the conformance of a metadata entity to a profile
@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Landing page layout improvements
 - Shift icon for action keyboard shortcuts now rendered as UTF-8 symbol
 
+## Changed
+- Dependency updates
+
 ## [1.14.2] - 2026-11-05
 
 ### Added
@@ -26,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Replaced two quickstart RO-Crates with better ones
-- Dependency updates, upgraded to Node.js v26
+- Dependency updates, upgraded to Node.js v26 in Docker Image
 
 ## [1.14.1] - 2026-10-27
 
