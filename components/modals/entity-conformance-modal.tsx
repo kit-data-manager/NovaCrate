@@ -102,7 +102,7 @@ function EntityConformanceModalInner({
                 resolver,
                 getEntity: (id) => findEntity(editorState.getState().getEntities(), id),
                 isEntityAssignedTo: (entityId, entityRuleId) =>
-                    handler.getEntityMapping().get(entityId) === entityRuleId
+                    handler.getEntityMapping(entityId) === entityRuleId
             })
 
             // Entities are mapped by references starting from the root, so an entity can match a
@@ -178,7 +178,7 @@ function ConformanceRuleSelection({
                         {group.rules.map((rule) => (
                             <CommandItem
                                 key={rule["@id"]}
-                                value={`${group.profileName} ${getRuleName(rule)}`}
+                                value={`${group.profileName} ${rule["@id"]}`}
                                 onSelect={() => onSelect(rule, group.handler)}
                             >
                                 <ShieldCheck className="size-4 shrink-0 text-muted-foreground" />
@@ -293,10 +293,9 @@ function ReferencingRulesSection({
 function ReferencingRuleItem({ referencingRule }: { referencingRule: ReferencingPropertyRule }) {
     const { propertyRule, handler, appliesToEntityRules } = referencingRule
     const profileName = handler.getDefinition()?.name ?? handler.name
-    const applicableRules =
-        appliesToEntityRules.length > 0
-            ? appliesToEntityRules.map((rule) => getRuleName(rule)).join(", ")
-            : "any entity"
+    const applicableRules = appliesToEntityRules.map((rule) => getRuleName(rule)).join(", ")
+
+    if (applicableRules.length === 0) return null
 
     return (
         <div className="flex gap-2 text-sm">

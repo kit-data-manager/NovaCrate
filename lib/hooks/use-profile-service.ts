@@ -130,7 +130,7 @@ export function useActiveEntityRules(entityId?: string) {
             ? profileService
                   .getProfileHandlers()
                   .map((handler) => {
-                      const ruleId = handler.getEntityMapping().get(entityId)
+                      const ruleId = handler.getEntityMapping(entityId)
                       if (ruleId) {
                           const rule = handler.getEntityRule(ruleId)
                           if (rule) return { rule, handler }

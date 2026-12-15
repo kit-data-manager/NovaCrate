@@ -222,9 +222,15 @@ const getProfileMapping = tool({
 
 const checkEntityConformance = tool({
     description:
-        "Check whether a specific entity conforms to a profile entity rule. If you omit the ruleId, the rule the entity is currently assigned to in the profile mapping is used. The result contains the conformance issues (reasons why the entity does not conform) and the property rules that can reference an entity of this rule. Entities must be referenced from the root entity to become part of a profile.",
+        "Check whether a specific entity conforms to profile entity rules. If you omit the ruleId, the rules the entity is currently assigned to in the profile mapping are used. If you omit the profileId, all matching rules across the active profiles are checked and one result per rule is returned. Each result contains the conformance issues (reasons why the entity does not conform) and the property rules that can reference an entity of this rule. Entities must be referenced transitively from the root entity to become part of a profile.",
     inputSchema: z.object({
         entityId: z.string(),
+        profileId: z
+            .string()
+            .optional()
+            .describe(
+                "The @id of the profile that has the ruleId to check against, as returned by the getActiveProfiles tool"
+            ),
         ruleId: z
             .string()
             .optional()
@@ -232,29 +238,31 @@ const checkEntityConformance = tool({
                 "The @id of the entity rule to check against, as returned by the getActiveProfiles tool"
             )
     }),
-    outputSchema: z.object({
-        entityId: z.string(),
-        ruleId: z.string(),
-        ruleName: z.string(),
-        profileId: z.string(),
-        profileName: z.string(),
-        conforms: z.boolean(),
-        issues: z.array(
-            z.object({
-                title: z.string(),
-                description: z.string()
-            })
-        ),
-        referencingPropertyRules: z.array(
-            z.object({
-                property: z.string(),
-                onEntityRules: z.array(z.string()),
-                minCount: z.number().optional(),
-                maxCount: z.number().optional(),
-                profile: z.string()
-            })
-        )
-    })
+    outputSchema: z.array(
+        z.object({
+            entityId: z.string(),
+            ruleId: z.string(),
+            ruleName: z.string(),
+            profileId: z.string(),
+            profileName: z.string(),
+            conforms: z.boolean(),
+            issues: z.array(
+                z.object({
+                    title: z.string(),
+                    description: z.string()
+                })
+            ),
+            referencingPropertyRules: z.array(
+                z.object({
+                    property: z.string(),
+                    onEntityRules: z.array(z.string()),
+                    minCount: z.number().optional(),
+                    maxCount: z.number().optional(),
+                    profile: z.string()
+                })
+            )
+        })
+    )
 })
 
 export const tools = {

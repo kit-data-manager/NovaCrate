@@ -49,7 +49,11 @@ export abstract class AbstractProfileHandler implements IProfileHandler {
         return this.definition.entityRules.find((rule) => rule["@id"] === id)
     }
 
-    getEntityMapping(): Map<string, string> {
+    getEntityMapping(entityId: string): string | undefined {
+        return this.entityMapping.get(entityId)
+    }
+
+    getEntityMappings(): Map<string, string> {
         return structuredClone(this.entityMapping)
     }
 

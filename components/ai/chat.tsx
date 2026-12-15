@@ -190,9 +190,7 @@ export default function AIAssistantChat() {
         const content = chatContent.current
 
         const distanceFromBottom = () =>
-            content
-                ? content.getBoundingClientRect().bottom - cc.getBoundingClientRect().bottom
-                : 0
+            content ? content.getBoundingClientRect().bottom - cc.getBoundingClientRect().bottom : 0
 
         // Stick is controlled by user scroll intent only; it must never be decided from
         // bare scroll-event geometry alone. Programmatic scrolls and layout-driven clamping
@@ -213,7 +211,11 @@ export default function AIAssistantChat() {
             // Upward keys stop following. Downward keys (ArrowDown, PageDown, End,
             // Space) navigate only; stick is re-enabled by the scroll handler once the
             // view actually reaches the bottom, or by an explicit action (sendMessage).
-            const upward = e.key === "ArrowUp" || e.key === "PageUp" || e.key === "Home"
+            const upward =
+                e.key === "ArrowUp" ||
+                e.key === "PageUp" ||
+                e.key === "Home" ||
+                (e.key === " " && e.shiftKey)
             if (upward) disableStick()
         }
         const onPointerDown = (e: PointerEvent) => {

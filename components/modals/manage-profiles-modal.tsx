@@ -48,6 +48,7 @@ import Link from "next/link"
 import { ProfileHandlerError } from "@/lib/core/profiles/impl/ProfileHandlerError"
 import { Badge } from "@/components/ui/badge"
 import { IProfileHandler } from "@/lib/core/profiles/IProfileHandler"
+import { isKnownProfileURI } from "@/lib/core/profiles/impl/ProfileFactory"
 
 const RECOMMENDED_PROFILES: {
     uri: string
@@ -406,7 +407,7 @@ export function ProfileRow({
                         </PopoverContent>
                     </Popover>
                 )}
-                {trustStatus === "pending" && (
+                {trustStatus === "pending" && !isKnownProfileURI(uri) && (
                     <div className="space-x-2 mt-1">
                         <Button size="sm" variant="secondary" onClick={() => setTrusted(uri)}>
                             Trust

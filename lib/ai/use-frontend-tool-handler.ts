@@ -353,7 +353,7 @@ export function useFrontendToolHandler() {
                     for (const handler of profileService.getProfileHandlers()) {
                         const definition = handler.getDefinition()
                         if (!definition) continue
-                        const mapping = handler.getEntityMapping()
+                        const mapping = handler.getEntityMappings()
                         for (const [mappedEntityId, ruleId] of mapping) {
                             if (
                                 entityId &&
@@ -398,63 +398,76 @@ export function useFrontendToolHandler() {
                     }
 
                     const handlers = profileService.getProfileHandlers()
+                    const profileId = toolCall.input.profileId
+                    const ruleId = toolCall.input.ruleId
 
-                    // When no rule is specified, fall back to the rule the entity is currently
-                    // assigned to in the profile mapping.
-                    let rule: EntityRule | undefined = undefined
-                    let handler: IProfileHandler | undefined = undefined
-                    if (toolCall.input.ruleId) {
-                        for (const candidate of handlers) {
-                            const found = candidate.getEntityRule(toolCall.input.ruleId)
-                            if (found) {
-                                rule = found
-                                handler = candidate
-                                break
-                            }
-                        }
-                    } else {
-                        for (const candidate of handlers) {
-                            const ruleId = candidate.getEntityMapping().get(entity["@id"])
-                            if (!ruleId) continue
-                            const found = candidate.getEntityRule(ruleId)
-                            if (found) {
-                                rule = found
-                                handler = candidate
-                                break
-                            }
+                    let candidateHandlers = handlers
+                    if (profileId) {
+                        candidateHandlers = handlers.filter(
+                            (handler) => handler.getDefinition()?.["@id"] === profileId
+                        )
+                        if (candidateHandlers.length === 0) {
+                            addToolOutput({
+                                tool: "checkEntityConformance",
+                                toolCallId: toolCall.toolCallId,
+                                state: "output-error",
+                                errorText: `Could not find profile with id ${profileId}`
+                            })
+                            return
                         }
                     }
 
-                    if (!rule || !handler) {
+                    const matches: { handler: IProfileHandler; rule: EntityRule }[] = []
+
+                    if (ruleId) {
+                        for (const handler of candidateHandlers) {
+                            const found = handler.getEntityRule(ruleId)
+                            if (found) matches.push({ handler, rule: found })
+                        }
+                    } else {
+                        for (const handler of candidateHandlers) {
+                            const mappedRuleId = handler.getEntityMapping(entity["@id"])
+                            if (!mappedRuleId) continue
+                            const found = handler.getEntityRule(mappedRuleId)
+                            if (found) matches.push({ handler, rule: found })
+                        }
+                    }
+
+                    if (matches.length === 0) {
                         addToolOutput({
                             tool: "checkEntityConformance",
                             toolCallId: toolCall.toolCallId,
                             state: "output-error",
-                            errorText: toolCall.input.ruleId
-                                ? `Could not find an entity rule with id ${toolCall.input.ruleId} in the active profiles. Use the getActiveProfiles tool to list the available rules.`
-                                : `The entity ${entity["@id"]} is not assigned to any profile entity rule. Pass a ruleId to check the conformance against a specific rule.`
+                            errorText: ruleId
+                                ? `Could not find an entity rule with id ${ruleId} in ${profileId ? `profile ${profileId}` : "the active profiles"}. Use the getActiveProfiles tool to list the available rules.`
+                                : profileId
+                                  ? `The entity ${entity["@id"]} is not assigned to any entity rule in profile ${profileId}. Pass a ruleId to check the conformance against a specific rule.`
+                                  : `The entity ${entity["@id"]} is not assigned to any profile entity rule. Pass a ruleId to check the conformance against a specific rule.`
                         })
                         return
                     }
 
-                    const definition = handler.getDefinition()
-                    const issues = checkEntityConformance(entity, rule, handler, {
-                        resolver: core.getContextService().getResolver(),
-                        getEntity: (id) => findEntity(editorState.getState().getEntities(), id),
-                        isEntityAssignedTo: (entityId, entityRuleId) =>
-                            handler!.getEntityMapping().get(entityId) === entityRuleId
-                    })
+                    const output = matches.map(({ handler, rule }) => {
+                        const issues = checkEntityConformance(entity, rule, handler, {
+                            resolver: core.getContextService().getResolver(),
+                            getEntity: (id) => findEntity(editorState.getState().getEntities(), id),
+                            isEntityAssignedTo: (entityId, entityRuleId) =>
+                                handler.getEntityMapping(entityId) === entityRuleId
+                        })
+                        const definition = handler.getDefinition()
 
-                    const output = {
-                        entityId: entity["@id"],
-                        ruleId: rule["@id"],
-                        ruleName: getRuleName(rule),
-                        profileId: definition?.["@id"] ?? handler.id,
-                        profileName: definition?.name ?? handler.name,
-                        conforms: issues.length === 0,
-                        issues: issues.map(describeConformanceIssue),
-                        referencingPropertyRules: findReferencingPropertyRules(rule, handlers).map(
-                            (referencingRule) => ({
+                        return {
+                            entityId: entity["@id"],
+                            ruleId: rule["@id"],
+                            ruleName: getRuleName(rule),
+                            profileId: definition?.["@id"] ?? handler.id,
+                            profileName: definition?.name ?? handler.name,
+                            conforms: issues.length === 0,
+                            issues: issues.map(describeConformanceIssue),
+                            referencingPropertyRules: findReferencingPropertyRules(
+                                rule,
+                                handlers
+                            ).map((referencingRule) => ({
                                 property: referencingRule.propertyRule.label,
                                 onEntityRules: referencingRule.appliesToEntityRules.map((r) =>
                                     getRuleName(r)
@@ -464,9 +477,9 @@ export function useFrontendToolHandler() {
                                 profile:
                                     referencingRule.handler.getDefinition()?.name ??
                                     referencingRule.handler.name
-                            })
-                        )
-                    }
+                            }))
+                        }
+                    })
 
                     addToolOutput({
                         tool: "checkEntityConformance",
