@@ -356,6 +356,7 @@ export function Landing() {
                                 tip={
                                     "Bring your own API Key - no subscription within NovaCrate required!"
                                 }
+                                rtl
                             >
                                 <p>
                                     NovaCrate now includes an AI Assistant to help you with many
@@ -392,7 +393,6 @@ export function Landing() {
                                 title={"Validation"}
                                 imgLight={"/img/validation-light2.png"}
                                 imgDark={"/img/validation-dark2.png"}
-                                rtl
                                 alt={"NovaCrate Validation capabilities showcase"}
                                 tip={
                                     "  Validation may be incomplete or inconsistent. You can disable the validation in the settings."
@@ -420,6 +420,7 @@ export function Landing() {
                                 imgDark={"/img/settings-dark3.png"}
                                 tip={"Schemas are loaded on-demand, only when they are needed."}
                                 alt={"NovaCrate Configuration capabilities showcase"}
+                                rtl
                             >
                                 The underlying schemas used for type inference and validation can be
                                 configured on the fly. By setting a download URL for a schema in the
@@ -434,7 +435,6 @@ export function Landing() {
                                 imgDark={"/img/quickstart-dark.png"}
                                 tip={"Feel free to bring your own RO-Crate to try out NovaCrate!"}
                                 alt={"NovaCrate Quickstart capabilities showcase"}
-                                rtl
                             >
                                 Ready to try out NovaCrate? Take a look at some of the examples in
                                 the main menu, by clicking the Quickstart button. NovaCrate is

@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The AI Assistant chat box should now properly stick to the bottom while streaming the LLMs output
+- Landing page layout improvements
+- Shift icon for action keyboard shortcuts now rendered as UTF-8 symbol
 
 ## [1.14.2] - 2026-11-05
 
