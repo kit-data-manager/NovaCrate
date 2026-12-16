@@ -571,6 +571,14 @@ export function useFrontendToolHandler() {
                     }
                     return
                 }
+                default: {
+                    addToolOutput({
+                        tool: toolCall.toolName,
+                        toolCallId: toolCall.toolCallId,
+                        state: "output-error",
+                        errorText: `The frontend could not complete this tool call as the tool "${toolCall.toolName}" is not recognized`
+                    })
+                }
             }
         },
         [core, fileService, readEntities, validation]
