@@ -210,7 +210,7 @@ export class ProfileService implements IProfileService {
         const newMappings: Map<string, ProfileEntityMapping[]> = new Map()
 
         for (const profile of this.getProfileHandlers()) {
-            const localMapping = profile.getEntityMapping()
+            const localMapping = profile.getEntityMappings()
             for (const [entityID, ruleID] of localMapping.entries()) {
                 if (newMappings.has(entityID)) {
                     const current = newMappings.get(entityID)!

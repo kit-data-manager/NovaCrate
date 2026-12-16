@@ -93,7 +93,13 @@ export async function POST(req: Request) {
             Furthermore, the user must accept your requests to delete entities and may deny them. If they are denied, stop your current actions and ask the user for clarification.
             
             ## Validation
-            NovaCrate has built-in validation. You can read validation results using a tool.`
+            NovaCrate has built-in validation. You can read validation results using a tool.
+            
+            ## Profiles
+            NovaCrate supports RO-Crate profiles (MASP-based). Profiles are active when the root entity lists them in its conformsTo property. Each active profile declares entity rules (class rules that entities can conform to) and property rules (constraints on properties, like which entity rules a property may reference and how often it must occur).
+            Entities are assigned to profile entity rules through references: each profile maps entities independently, starting from the metadata descriptor and root entity and following references through the graph. Every referenced entity is mapped to a rule whose types match the entity. An entity that conforms to a rule but is never referenced transitively from the root is not part of the profile and is skipped by profile validation.
+            For each reference, the candidate entity rules are those listed in the range of the property rule on the already-mapped source entity's current rule, resolved within that property rule's own profile definition. The mapper only considers candidate rules whose declared types match the referenced entity. Among those, it assigns the most complex rule the entity fully conforms to. If none is fully conformant, it assigns the least complex type-matching rule. If the entity's types match none of the candidate rules, the entity is left unmapped.
+            Use the getActiveProfiles tool to list the active profiles and their rules, the getProfileMapping tool to find out which entity is assigned to which rule, and the checkEntityConformance tool to check whether a specific entity conforms to a rule. The referencingPropertyRules returned by checkEntityConformance are only candidate links discovered across all active profiles; they do not guarantee assignment to the intended profile. A candidate may come from a different profile if entity rules share an absolute identifier, and a reference only maps the target if its source entity is already mapped and the target's types match a candidate rule in that property rule's own profile definition. After adding or editing a reference, always call getProfileMapping again to verify that the entity is mapped to the intended rule in the intended profile; otherwise it may remain unmapped and skipped by profile validation.`
         })
     } catch (error) {
         return Response.json(

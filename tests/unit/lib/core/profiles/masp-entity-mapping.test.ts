@@ -173,11 +173,10 @@ describe("MASPProfileHandler entity assignment", () => {
         )
 
         handler.updateEntityMapping(entities)
-        const mapping = handler.getEntityMapping()
 
-        expect(mapping.get("https://example.org/thing-1")).toBe(COMPLEX_RULE)
-        expect(mapping.get("https://example.org/p-1")).toBe(PERSON_RULE)
-        expect(mapping.get("https://example.org/p-2")).toBe(PERSON_RULE)
+        expect(handler.getEntityMapping("https://example.org/thing-1")).toBe(COMPLEX_RULE)
+        expect(handler.getEntityMapping("https://example.org/p-1")).toBe(PERSON_RULE)
+        expect(handler.getEntityMapping("https://example.org/p-2")).toBe(PERSON_RULE)
     })
 
     it("falls back to the least complex type-matching rule when no rule is fully conformant", () => {
@@ -191,9 +190,8 @@ describe("MASPProfileHandler entity assignment", () => {
         })
 
         handler.updateEntityMapping(entities)
-        const mapping = handler.getEntityMapping()
 
-        expect(mapping.get("https://example.org/thing-1")).toBe(SIMPLE_RULE)
+        expect(handler.getEntityMapping("https://example.org/thing-1")).toBe(SIMPLE_RULE)
     })
 
     it("assigns entities referenced only via property value rules", () => {
@@ -215,9 +213,8 @@ describe("MASPProfileHandler entity assignment", () => {
         root["specialPart"] = [{ "@id": thing["@id"] }]
 
         handler.updateEntityMapping(entities)
-        const mapping = handler.getEntityMapping()
 
-        expect(mapping.get(thing["@id"])).toBe(COMPLEX_RULE)
+        expect(handler.getEntityMapping(thing["@id"])).toBe(COMPLEX_RULE)
     })
 
     it("leaves entities unmapped when no candidate rule matches their types", () => {
@@ -228,10 +225,9 @@ describe("MASPProfileHandler entity assignment", () => {
         })
 
         handler.updateEntityMapping(entities)
-        const mapping = handler.getEntityMapping()
 
-        expect(mapping.has("https://example.org/thing-1")).toBe(false)
+        expect(handler.getEntityMapping("https://example.org/thing-1")).toBe(undefined)
         // The root entity still falls back to the only type-matching rule
-        expect(mapping.get("./")).toBe(DATASET_RULE)
+        expect(handler.getEntityMapping("./")).toBe(DATASET_RULE)
     })
 })
