@@ -77,7 +77,14 @@ export interface IProfileHandler {
      * included by default. The profile implementation is responsible for mapping the entity @ids to
      * entity rule identifiers.
      */
-    getEntityMapping(): Map<string, string>
+    getEntityMapping(entityId: string): string | undefined
+
+    /**
+     * Maps entity @ids to entity rule ids. Entities that do not match any rule are not
+     * included by default. The profile implementation is responsible for mapping the entity @ids to
+     * entity rule identifiers.
+     */
+    getEntityMappings(): Map<string, string>
 
     /**
      * Get the entity rule corresponding to the given id. Returns undefined if it does not exist
@@ -104,7 +111,7 @@ export interface IProfileHandler {
     getPropertyRulesFor(entityRuleId: string): PropertyRule[]
 
     /**
-     * Attach this profile handler to the metadata service to automatically update its entity mapping (see {@link getEntityMapping}).
+     * Attach this profile handler to the metadata service to automatically update its entity mapping (see {@link getEntityMappings}).
      * Attach registers one mapping listener on the metadata service, so it must be called at most once per handler
      * and each call must be matched by exactly one {@link discard} call. Calling attach repeatedly without a matching
      * discard would leak listeners.

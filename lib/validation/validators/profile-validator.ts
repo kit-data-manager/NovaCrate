@@ -36,8 +36,7 @@ export class ProfileValidator extends Validator {
     async validateEntity(entity: IEntity): Promise<ValidationResultWithoutTrace[]> {
         if (!this.profileHandler.getIsReady()) return []
 
-        const entityMapping = this.profileHandler.getEntityMapping()
-        const classRuleId = entityMapping.get(entity["@id"])
+        const classRuleId = this.profileHandler.getEntityMapping(entity["@id"])
         if (!classRuleId) return []
         const classRule = this.profileHandler.getEntityRule(classRuleId)
         if (!classRule) return []
@@ -46,7 +45,7 @@ export class ProfileValidator extends Validator {
             resolver: this.getContext().resolver,
             getEntity: (id) => findEntity(this.getContext().editorState.getEntities(), id),
             isEntityAssignedTo: (entityId, entityRuleId) =>
-                entityMapping.get(entityId) === entityRuleId
+                this.profileHandler.getEntityMapping(entityId) === entityRuleId
         })
 
         return this.translateIssues(issues, entity, classRule)
@@ -246,7 +245,7 @@ export class ProfileValidator extends Validator {
         if (!def || !this.profileHandler.getIsReady()) return []
 
         const results: ValidationResultWithoutTrace[] = []
-        const mapping = this.profileHandler.getEntityMapping()
+        const mapping = this.profileHandler.getEntityMappings()
 
         const classCounts: Record<string, number> = {}
         for (const classRuleId of mapping.values()) {
@@ -315,8 +314,7 @@ export class ProfileValidator extends Validator {
             .filter((rule) => (rule.specializationOf ?? []).length > 0)
             .filter(
                 (rule) =>
-                    rule.maxCount === undefined ||
-                    (classCounts[rule["@id"]] ?? 0) < rule.maxCount
+                    rule.maxCount === undefined || (classCounts[rule["@id"]] ?? 0) < rule.maxCount
             )
             .sort((a, b) => sortEntityRules(a, b, this.profileHandler))
 
@@ -327,7 +325,8 @@ export class ProfileValidator extends Validator {
                 (rule) =>
                     checkEntityConformance(entity, rule, this.profileHandler, {
                         resolver: this.getContext().resolver,
-                        getEntity: (id) => findEntity(this.getContext().editorState.getEntities(), id),
+                        getEntity: (id) =>
+                            findEntity(this.getContext().editorState.getEntities(), id),
                         isEntityAssignedTo: (entityId, entityRuleId) =>
                             mapping.get(entityId) === entityRuleId
                     }).length === 0

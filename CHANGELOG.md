@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.14.3] - 2026-12-16
+
+### Added
+- Added the feature "Profile Conformance" to check the conformance of a metadata entity to a profile
+  - This feature is only available if at least one profile is active
+  - The feature can be used through the UI and by the AI Assistant
+
+### Fixed
+- The AI Assistant chat box should now properly stick to the bottom while streaming the LLMs output
+- Landing page layout improvements
+- Shift icon for action keyboard shortcuts now rendered as UTF-8 symbol
+
+### Changed
+- Dependency updates
+
 ## [1.14.2] - 2026-11-05
 
 ### Added
@@ -14,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Replaced two quickstart RO-Crates with better ones
-- Dependency updates, upgraded to Node.js v26
+- Dependency updates, upgraded to Node.js v26 in Docker Image
 
 ## [1.14.1] - 2026-10-27
 
