@@ -2,11 +2,11 @@
 # Use plain text in the title; do not use backticks for code formatting.
 title: 'NovaCrate: a web-editor for Research Object Crates'
 tags:
-  - ro-crate
-  - editor
-  - open science
-  - fair
+  - research object crate
   - research data management
+  - editor
+  - ro-crate
+  - archive
 authors:
   - name: Christopher Raquet
     orcid:  0009-0003-2196-9187
