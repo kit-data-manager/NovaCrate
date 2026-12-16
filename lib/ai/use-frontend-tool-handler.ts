@@ -450,9 +450,7 @@ export function useFrontendToolHandler() {
                     const output = matches.map(({ handler, rule }) => {
                         const issues = checkEntityConformance(entity, rule, handler, {
                             resolver: core.getContextService().getResolver(),
-                            getEntity: (id) => findEntity(editorState.getState().getEntities(), id),
-                            isEntityAssignedTo: (entityId, entityRuleId) =>
-                                handler.getEntityMapping(entityId) === entityRuleId
+                            getEntity: (id) => findEntity(editorState.getState().getEntities(), id)
                         })
                         const definition = handler.getDefinition()
 

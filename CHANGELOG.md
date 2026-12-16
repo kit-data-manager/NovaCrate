@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.14.3] - 2026-12-15
+## [1.14.3] - 2026-12-16
 
 ### Added
 - Added the feature "Profile Conformance" to check the conformance of a metadata entity to a profile

@@ -100,9 +100,7 @@ function EntityConformanceModalInner({
 
             const issues = checkEntityConformance(entity, rule, handler, {
                 resolver,
-                getEntity: (id) => findEntity(editorState.getState().getEntities(), id),
-                isEntityAssignedTo: (entityId, entityRuleId) =>
-                    handler.getEntityMapping(entityId) === entityRuleId
+                getEntity: (id) => findEntity(editorState.getState().getEntities(), id)
             })
 
             // Entities are mapped by references starting from the root, so an entity can match a
@@ -294,8 +292,6 @@ function ReferencingRuleItem({ referencingRule }: { referencingRule: Referencing
     const { propertyRule, handler, appliesToEntityRules } = referencingRule
     const profileName = handler.getDefinition()?.name ?? handler.name
     const applicableRules = appliesToEntityRules.map((rule) => getRuleName(rule)).join(", ")
-
-    if (applicableRules.length === 0) return null
 
     return (
         <div className="flex gap-2 text-sm">

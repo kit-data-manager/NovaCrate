@@ -40,15 +40,16 @@ function makePropertyValueRule(
 function makeHandler(
     propertyRules: PropertyRule[],
     propertyValueRules: PropertyValueRule[] = [],
-    isReady = true
+    isReady = true,
+    handlerId = "handler",
+    entityRules = [TARGET_RULE, OTHER_RULE]
 ): IProfileHandler {
-    const entityRules = [TARGET_RULE, OTHER_RULE]
     const handler = {
-        id: "handler",
+        id: handlerId,
         name: "TestHandler",
         getDefinition: () => ({
             "@id": "profile",
-            onHandler: "handler",
+            onHandler: handlerId,
             name: "Test Profile",
             specification: "1.2",
             entityRules,
@@ -135,6 +136,124 @@ describe("findReferencingPropertyRules", () => {
         expect(
             findReferencingPropertyRules(TARGET_RULE, [makeHandler([unrelatedRule], [], false)])
         ).toEqual([])
+    })
+
+    it("excludes property rules without applicable entity rules", () => {
+        const noDomainRule = makePropertyRule({
+            "@id": "prop-no-domain",
+            label: "author",
+            appliesToEntityRules: [],
+            rangeIncludes: [TARGET_RULE["@id"]]
+        })
+        const unknownDomainRule = makePropertyRule({
+            "@id": "prop-unknown-domain",
+            label: "publisher",
+            appliesToEntityRules: ["https://example.org/rules#Missing"],
+            rangeIncludes: [TARGET_RULE["@id"]]
+        })
+
+        expect(
+            findReferencingPropertyRules(TARGET_RULE, [
+                makeHandler([noDomainRule, unknownDomainRule])
+            ])
+        ).toEqual([])
+    })
+
+    it("matches local identifiers only within the owning handler", () => {
+        const localTarget: EntityRule = {
+            "@id": "#Person",
+            onHandler: "handler-a",
+            onProfile: "profile-a"
+        }
+        const localOther: EntityRule = {
+            "@id": "#Dataset",
+            onHandler: "handler-a",
+            onProfile: "profile-a"
+        }
+        const directRule = makePropertyRule({
+            "@id": "prop-direct",
+            label: "author",
+            appliesToEntityRules: [localOther["@id"]],
+            rangeIncludes: [localTarget["@id"]]
+        })
+        const valueRule = makePropertyValueRule({
+            "@id": "value-rule",
+            value: { "@id": localTarget["@id"] }
+        })
+        const indirectRule = makePropertyRule({
+            "@id": "prop-indirect",
+            label: "publisher",
+            appliesToEntityRules: [localOther["@id"]],
+            rangeIncludes: [valueRule["@id"]]
+        })
+
+        const owningResults = findReferencingPropertyRules(localTarget, [
+            makeHandler(
+                [directRule, indirectRule],
+                [valueRule],
+                true,
+                "handler-a",
+                [localTarget, localOther]
+            )
+        ])
+        expect(owningResults.map((r) => r.propertyRule["@id"])).toEqual([
+            "prop-direct",
+            "prop-indirect"
+        ])
+
+        const crossHandlerDirectRule = makePropertyRule({
+            "@id": "prop-cross-direct",
+            label: "author",
+            appliesToEntityRules: [OTHER_RULE["@id"]],
+            rangeIncludes: [localTarget["@id"]]
+        })
+        const crossHandlerValueRule = makePropertyValueRule({
+            "@id": "cross-value-rule",
+            value: { "@id": localTarget["@id"] }
+        })
+        const crossHandlerIndirectRule = makePropertyRule({
+            "@id": "prop-cross-indirect",
+            label: "publisher",
+            appliesToEntityRules: [OTHER_RULE["@id"]],
+            rangeIncludes: [crossHandlerValueRule["@id"]]
+        })
+        const otherHandlerResults = findReferencingPropertyRules(localTarget, [
+            makeHandler(
+                [crossHandlerDirectRule, crossHandlerIndirectRule],
+                [crossHandlerValueRule],
+                true,
+                "handler-b"
+            )
+        ])
+        expect(otherHandlerResults).toEqual([])
+    })
+
+    it("matches shared absolute identifiers across handlers", () => {
+        const valueRule = makePropertyValueRule({
+            "@id": "value-rule",
+            value: { "@id": TARGET_RULE["@id"] }
+        })
+        const directRule = makePropertyRule({
+            "@id": "prop-direct",
+            label: "author",
+            appliesToEntityRules: [OTHER_RULE["@id"]],
+            rangeIncludes: [TARGET_RULE["@id"]]
+        })
+        const indirectRule = makePropertyRule({
+            "@id": "prop-indirect",
+            label: "publisher",
+            appliesToEntityRules: [OTHER_RULE["@id"]],
+            rangeIncludes: [valueRule["@id"]]
+        })
+
+        const results = findReferencingPropertyRules(TARGET_RULE, [
+            makeHandler([directRule, indirectRule], [valueRule], true, "handler-b")
+        ])
+
+        expect(results.map((r) => r.propertyRule["@id"])).toEqual([
+            "prop-direct",
+            "prop-indirect"
+        ])
     })
 
     it("collects results across multiple handlers", () => {

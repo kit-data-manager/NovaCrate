@@ -1,6 +1,7 @@
 import { IProfileHandler } from "@/lib/core/profiles/IProfileHandler"
 import { EntityRule } from "@/lib/core/profiles/types/EntityRule"
 import { PropertyRule } from "@/lib/core/profiles/types/PropertyRule"
+import { isValidUrl } from "@/lib/utils"
 
 /**
  * A property rule that can reference an entity conforming to a given entity rule, together with
@@ -36,13 +37,12 @@ export function findReferencingPropertyRules(
             if (propertyRule.options) continue
             if (!propertyRuleRangeIncludesEntityRule(propertyRule, entityRule, handler)) continue
 
-            results.push({
-                handler,
-                propertyRule,
-                appliesToEntityRules: propertyRule.appliesToEntityRules
-                    .map((id) => handler.getEntityRule(id))
-                    .filter((rule): rule is EntityRule => rule !== undefined)
-            })
+            const appliesToEntityRules = propertyRule.appliesToEntityRules
+                .map((id) => handler.getEntityRule(id))
+                .filter((rule): rule is EntityRule => rule !== undefined)
+            if (appliesToEntityRules.length === 0) continue
+
+            results.push({ handler, propertyRule, appliesToEntityRules })
         }
     }
 
@@ -57,13 +57,28 @@ function propertyRuleRangeIncludesEntityRule(
     const range = propertyRule.rangeIncludes
     if (!range) return false
 
-    if (range.includes(entityRule["@id"])) return true
+    if (range.some((rangeItem) => isMatchingRuleIdentifier(rangeItem, entityRule, handler))) {
+        return true
+    }
 
     // Indirect reference: an object-valued property value rule anticipates a reference to an
     // entity conforming to the given rule (mirrors the logic in `checkPropertyRange`).
     return range.some((rangeItem) => {
         const propertyValueRule = handler.getPropertyValueRule(rangeItem)
         if (!propertyValueRule || typeof propertyValueRule.value !== "object") return false
-        return propertyValueRule.value["@id"] === entityRule["@id"]
+        return isMatchingRuleIdentifier(
+            propertyValueRule.value["@id"],
+            entityRule,
+            handler
+        )
     })
+}
+
+function isMatchingRuleIdentifier(
+    candidateId: string,
+    entityRule: EntityRule,
+    handler: IProfileHandler
+): boolean {
+    if (candidateId !== entityRule["@id"]) return false
+    return isValidUrl(candidateId) || entityRule.onHandler === handler.id
 }
